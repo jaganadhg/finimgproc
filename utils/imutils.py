@@ -1,11 +1,41 @@
 #!/usr/bin/env python
+from typing import Any
 
 import numpy as np
-from PIL import Image
+from PIL import (Image, ImageDraw)
 import cv2
+import pandas as pd
 
+def draw_bbox_image(image_data: np.array, bboxes : np.array) -> Any:
+    """
+        Draw bounding boxes in a given image
+        :param image_data: Base image
+        :param bboxes: Bounding box info
+        :returns None:
 
+    """
+    if type(bboxes) == np.ndarray:
+        bboxes = bboxes.tolist()
+    src_img = Image.fromarray(image_data.astype(np.uint8),'RGB')
+    draw = ImageDraw.Draw(src_img)
+    draw.rectangle(bboxes[0:4],outline="blue")
+    
+    return src_img
 
+def load_raw_images(img_dir: str) -> list:
+    """
+        Read raw images and store it as a list of numpy arrays.
+        :param image_dir: path to images files
+        :returns images_array: list containing images numpy file
+    """
+    images_array = list()
+    image_files = glob.glob(img_dir+"/*.tif")
+
+    for img_file in image_files:
+        image_data = Image.open(img_file) #cv2.imread(img_file)
+        image_array.append(image_data)
+    
+    return images_array
 
 def resize_maspect(image_data : np.array, width: float = None,
                    height : float = None, inter: int = cv2.INTER_AREA) -> np.array:
