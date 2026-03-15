@@ -1,0 +1,23 @@
+[tool.poetry]
+name = "finimgproc"
+version = "0.9.0"
+description = "Financial Image Processing"
+authors = ["Jaganadh Gopinadhan <jaganadhg@outlook.com>"]
+license = "Apache 2.0"
+readme = "README.md"
+
+[tool.poetry.dependencies]
+python = "3.10.13"
+opencv-python = "^4.9.0.80"
+matplotlib = "^3.8.3"
+xmltodict = "^0.13.0"
+loguru = "^0.7.2"
+
+[tool.poetry.group.dev.dependencies]
+opencv-cuda = "^0.0.2"
+Pillow-PIL = "^0.1.dev0"
+cv2cuda = "^1.0.6"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
