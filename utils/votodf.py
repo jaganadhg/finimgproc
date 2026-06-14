@@ -8,6 +8,7 @@ import pandas as pd
 import numpy as np
 
 import xmltodict
+import loguru as logger
 
 """
 Parse the multi object annotation PASCAL VOC data and convert to
@@ -15,54 +16,49 @@ pandas DataFrame. This frame can be later convrted to HD5 format
 for distribution.
 """
 
-def parse_pascal_voc(xml_file_path: str) -> dict:
+def parse_pascal_voc(xml_file_path: str) -> dict | None:
     """
         Parse the PASCAL VOC XML files and create csv file of annotation
         :param xml_file_path: xml file path
         :returns annotation_info: dictionary contaning annotation information
     """
+    try:
+        logger.info(f"Processing file: {xml_file_path}")
+        with open(xml_file_path, 'rb') as voc_file:
+            xml_data = xmltodict.parse(voc_file)
+        logger.info(f"Processed the file: {xml_file_path}  successfully.")
 
-    xml_data = xmltodict.parse(open(xml_file_path,'rb'))
+        annotation_info = dict()
 
-    # bndbox = xml_data['annotation' ][ 'object' ][ 'bndbox' ]
-    # bndbox_data = np.array([ int(bndbox[ 'xmin' ]) ,
-    # int(bndbox[ 'ymin' ]) ,
-    # int(bndbox[ 'xmax' ]) ,
-    # int(bndbox[ 'ymax' ]) ])
+        objects_ann = xml_data['annotation']['object']
+        annotation_info["filename"] = xml_data["annotation"]["filename"]
+        for object_info in objects_ann:
+            bndbox = object_info['bndbox']
+            bndbox_data = np.array([
+                int(bndbox['xmin']),
+                int(bndbox['ymin']),
+                int(bndbox['xmax']),
+                int(bndbox['ymax'])
+            ])
 
-    annotation_info = dict()
+            annotation_info[object_info["name"]] = bndbox_data
 
-    objects_ann = xml_data['annotation' ][ 'object' ]
-    annotation_info["filename"] = xml_data["annotation"]["filename"]
-    for object_info in objects_ann:
-        bndbox = object_info['bndbox']
-        bndbox_data = np.array([ int(bndbox[ 'xmin' ]) ,
-        int(bndbox[ 'ymin' ]) ,
-        int(bndbox[ 'xmax' ]) ,
-        int(bndbox[ 'ymax' ]) ])
+        return annotation_info
 
-        annotation_info[object_info["name"]] = bndbox_data
+    except Exception as parse_error:
+        print(f"Error occurred while parsing XML file: {parse_error}")
+        return None
 
-    return annotation_info
-
-def voc_files_to_df(voc_file_path : str) -> pd.DataFrame:
+def voc_files_to_df(voc_file_path: str) -> pd.DataFrame:
     """
-        Convert a set of PASCAL VOC files to pandas DataFrame
-        :param voc_file_path: Path to voc files (XML format)
-        :returns annotation_info: Annotation info DataFrame
+    Convert a set of PASCAL VOC files to pandas DataFrame
+    :param voc_file_path: Path to voc files (XML format)
+    :returns annotation_info: Annotation info DataFrame
     """
-    annotation_info = None
-
-    anno_datas = list()
-
-    xml_fille_paths = glob.glob(voc_file_path+"/*.xml")
-
-    for xml_file in xml_fille_paths:
-        anno_d = parse_pascal_voc(xml_file)
-        anno_datas.append(anno_d)
-    
+    xml_file_paths = glob.glob(voc_file_path + "/*.xml")
+    anno_datas = [parse_pascal_voc(xml_file) for xml_file in xml_file_paths]
     annotation_info = pd.DataFrame(anno_datas)
-    
+
     return annotation_info
 
 if __name__ == "__main__":

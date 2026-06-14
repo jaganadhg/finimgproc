@@ -132,3 +132,13 @@ dmypy.json
 .npy
 .npz
 .h5
+
+# Large artifacts and generated outputs kept out of git
+# (trained models, Hugging Face repo mirrors, compiled paper, plans)
+/models/
+/hf_cheque_dataset/
+/hf_cheque_regressor/
+/hf_cheque_synthetic/
+/docs/
+paper/main.pdf
+*.log
